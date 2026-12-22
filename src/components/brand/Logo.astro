@@ -1,0 +1,12 @@
+---
+/** Логотип: жетон + назва фонду. Посилання на головну. */
+import MarselTag from './MarselTag.astro';
+interface Props { tone?: 'light' | 'dark'; class?: string }
+const { tone = 'light', class: className = '' } = Astro.props;
+---
+<a href="/" class={`inline-flex items-center gap-2.5 ${className}`} aria-label="Фонд імені Марселя — на головну">
+  <MarselTag size={34} />
+  <span class={`font-display text-[0.95rem] font-semibold leading-[1.05] whitespace-nowrap tracking-[-0.01em] ${tone === 'dark' ? 'text-milk' : 'text-graphite'}`}>
+    Фонд імені<br />Марселя
+  </span>
+</a>

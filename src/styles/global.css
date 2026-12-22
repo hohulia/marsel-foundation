@@ -1,0 +1,89 @@
+/*
+ * Глобальні стилі: підключення Tailwind, шрифтів, токенів
+ * і невеликий набір базових правил (типографіка, фокус, зменшення руху).
+ */
+@import '@fontsource-variable/unbounded';
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--color-milk);
+    color: var(--color-graphite);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    min-height: 100dvh;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  /*
+   * Якорі не ховаються під липкою навігацією.
+   * --header-offset = відступ + висота Header (12 + 64 px, від md 16 + 72 px).
+   * Секції мають власний верхній відступ, тому він віднімається:
+   * заголовок завжди зупиняється за 32 px під навігацією.
+   */
+  :root { --header-offset: 76px; }
+  @media (min-width: 768px) { :root { --header-offset: 88px; } }
+  main [id], footer [id] { scroll-margin-top: calc(var(--header-offset) + 24px); }
+  main section[id] { scroll-margin-top: calc(var(--header-offset) + 32px - var(--section-space)); }
+  ::selection { background: var(--color-peach); color: var(--color-graphite); }
+
+  /* Видимий фокус на будь-якому фоні */
+  :focus-visible {
+    outline: 3px solid var(--color-graphite);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible { outline-color: var(--color-milk); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Стікерна поверхня: контур 2 px + великий радіус, без тіней */
+  .sticker {
+    background: var(--color-paper);
+    border: 2px solid var(--color-graphite);
+    border-radius: var(--radius-card);
+  }
+  /* Взаємодія «наліпка піднімається»: зсув і тверда тінь */
+  .sticker-hover {
+    transition: transform var(--duration-base) var(--ease-out-soft),
+                box-shadow var(--duration-base) var(--ease-out-soft);
+  }
+  .sticker-hover:hover,
+  .sticker-hover:focus-within {
+    transform: translate(-4px, -4px);
+    box-shadow: var(--shadow-sticker);
+  }
+}
+
+@utility container-site {
+  width: 100%;
+  max-width: calc(var(--container-max) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility section-y {
+  padding-block: var(--section-space);
+}

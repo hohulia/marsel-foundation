@@ -1,0 +1,22 @@
+---
+/**
+ * Підпис джерела фото: «Ілюстративне фото · Автор / Unsplash».
+ * overlay — напівпрозорий ярлик у куті фото; inline — рядок під фото.
+ */
+import type { DemoPhoto } from '../../data/photos';
+import { UNSPLASH_URL } from '../../data/photos';
+interface Props { photo: DemoPhoto; variant?: 'overlay' | 'inline'; class?: string }
+const { photo, variant = 'overlay', class: className = '' } = Astro.props;
+const base =
+  variant === 'overlay'
+    ? 'absolute bottom-3 right-3 z-10 max-w-[calc(100%-1.5rem)] rounded-pill bg-graphite/80 px-2.5 py-1 text-milk backdrop-blur-sm'
+    : 'flex-wrap text-graphite-70';
+// Текст лишається дрібним, а ::after розширює зону натискання посилання до 44 px заввишки
+const link = 'relative underline underline-offset-2 hover:no-underline after:absolute after:-inset-x-1 after:-inset-y-3.5';
+---
+<p class={`flex gap-x-1 text-[0.6875rem] leading-4 ${base} ${className}`}>
+  <span class="shrink-0">Ілюстративне фото ·</span>
+  <a class={`${link} min-w-0`} href={photo.authorUrl} target="_blank" rel="noopener noreferrer"><span class="block truncate">{photo.author}</span></a>
+  <span aria-hidden="true">/</span>
+  <a class={`${link} shrink-0`} href={UNSPLASH_URL} target="_blank" rel="noopener noreferrer">Unsplash</a>
+</p>

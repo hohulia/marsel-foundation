@@ -1,0 +1,35 @@
+---
+/**
+ * ТИМЧАСОВА графічна концепція жетона Марселя.
+ * Абстрактний круглий жетон на кільці з лапкою та літерою «М».
+ * Свідомо не зображує зовнішність собаки: силует буде намальовано
+ * пізніше за справжнім фото Марселя.
+ */
+interface Props {
+  size?: number;
+  /** fill: корал (основний) | milk (на темному фоні) */
+  tone?: 'coral' | 'milk';
+  class?: string;
+  title?: string;
+}
+const { size = 44, tone = 'coral', class: className = '', title } = Astro.props;
+const fill = tone === 'coral' ? 'var(--color-coral)' : 'var(--color-milk)';
+---
+<svg
+  width={size}
+  height={size * 1.18}
+  viewBox="0 0 64 76"
+  class={className}
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  aria-label={title}
+>
+  {/* кільце */}
+  <circle cx="32" cy="8" r="6" fill="none" stroke="var(--color-graphite)" stroke-width="3" />
+  {/* жетон */}
+  <circle cx="32" cy="44" r="29" fill={fill} stroke="var(--color-graphite)" stroke-width="3" />
+  {/* отвір жетона */}
+  <circle cx="32" cy="20" r="3.2" fill="var(--color-milk)" stroke="var(--color-graphite)" stroke-width="2.5" />
+  {/* літера М */}
+  <path d="M19 56V34l13 13 13-13v22" fill="none" stroke="var(--color-graphite)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

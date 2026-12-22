@@ -1,0 +1,119 @@
+---
+/**
+ * Службова сторінка UI-кіту: показує токени й базові компоненти,
+ * щоб перевірити дизайн-систему до збирання головної.
+ * У фінальній версії її можна прибрати або закрити від індексації.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/ui/Section.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+import Chip from '../components/ui/Chip.astro';
+import ProgressBar from '../components/ui/ProgressBar.astro';
+import Icon from '../components/ui/Icon.astro';
+import MarselTag from '../components/brand/MarselTag.astro';
+
+const colors = [
+  ['milk', '#FBF6EE', 'Полотно'],
+  ['oat', '#F3E9DB', 'Поверхня 2'],
+  ['paper', '#FFFFFF', 'Картки'],
+  ['sand', '#E6DCCD', 'Роздільники'],
+  ['graphite', '#26231F', 'Текст, контур'],
+  ['graphite-70', '#5C5650', 'Другорядний текст'],
+  ['graphite-50', '#8C857C', 'Декор'],
+  ['coral', '#FF7A50', 'Головна дія'],
+  ['coral-deep', '#F2603A', 'Hover'],
+  ['terracotta', '#C2471F', 'Посилання'],
+  ['peach', '#FFE3D6', 'Акцентні смуги'],
+  ['honey', '#FFC85C', 'Позначка «Приклад»'],
+  ['sage', '#3F6B4C', 'Статус успіху'],
+  ['sage-light', '#E3EEE5', 'Фон статусу'],
+];
+---
+<BaseLayout title="UI-кіт">
+  <Section eyebrow="Етап 1 · службова сторінка" title="UI-кіт «Теплий жетон»" intro="Токени й базові компоненти дизайн-системи. Вся сторінка демонстраційна.">
+    <h3 class="text-h3 mb-6">Кольори</h3>
+    <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-7">
+      {colors.map(([name, hex, role]) => (
+        <li class="sticker overflow-hidden rounded-media!">
+          <div class={`h-20 border-b-2 border-graphite`} style={`background:${hex}`}></div>
+          <div class="p-3 text-caption">
+            <p class="font-bold">{name}</p>
+            <p class="text-graphite-70">{hex} · {role}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Section tone="oat">
+    <h3 class="text-h3 mb-6">Типографіка</h3>
+    <div class="space-y-5">
+      <p class="font-display text-display font-bold">Display 72 → 40</p>
+      <p class="font-display text-h2 font-semibold">H2 секції 48 → 30</p>
+      <p class="font-display text-h3 font-semibold">H3 30 → 24</p>
+      <p class="text-h4 font-bold">H4 / заголовок картки 22 → 20</p>
+      <p class="text-lead max-w-2xl">Лід 20 → 18. Допомагаємо собакам і котам отримати лікування, корм і дім. Текст набрано Manrope.</p>
+      <p class="max-w-2xl">Основний текст 17 → 16. Кожен збір має мету, кошторис і звіт після закриття. Усі дані на цьому сайті вигадані.</p>
+      <p class="text-caption text-graphite-70">Підпис 14 px</p>
+      <p class="font-display text-stat font-bold">128 400 ₴</p>
+    </div>
+  </Section>
+
+  <Section>
+    <h3 class="text-h3 mb-6">Кнопки</h3>
+    <div class="flex flex-wrap items-center gap-4">
+      <Button size="lg" iconLeft="heart">Підтримати збір</Button>
+      <Button variant="dark">Усі збори</Button>
+      <Button variant="outline">Історія Марселя</Button>
+      <Button variant="text" href="#" iconRight="arrow-right">Детальніше</Button>
+      <Button size="sm">Підтримати</Button>
+      <Button disabled>Недоступно</Button>
+    </div>
+
+    <h3 class="text-h3 mb-6 mt-14">Бейджі-жетони</h3>
+    <div class="flex flex-wrap gap-3">
+      <Badge tone="demo">Приклад</Badge>
+      <Badge tone="urgent">Терміново</Badge>
+      <Badge tone="success">Звіт опубліковано</Badge>
+      <Badge tone="neutral">Пес</Badge>
+      <Badge tone="paper" hole={false}>Кіт</Badge>
+    </div>
+
+    <h3 class="text-h3 mb-6 mt-14">Теги-фільтри</h3>
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Фільтр зборів (приклад)">
+      <Chip active>Усі</Chip>
+      <Chip icon="dog">Собаки</Chip>
+      <Chip icon="cat">Коти</Chip>
+      <Chip icon="first-aid">Лікування</Chip>
+      <Chip icon="bowl-food">Корм</Chip>
+    </div>
+
+    <h3 class="text-h3 mb-6 mt-14">Прогрес збору</h3>
+    <div class="grid max-w-3xl gap-8 md:grid-cols-2">
+      <ProgressBar raised={32400} goal={50000} />
+      <ProgressBar raised={4800} goal={40000} />
+    </div>
+
+    <h3 class="text-h3 mb-6 mt-14">Стікерна картка (каркас)</h3>
+    <article class="sticker sticker-hover max-w-sm p-4">
+      <div class="relative grid aspect-4/3 place-items-center rounded-media bg-oat text-graphite-70">
+        <Icon name="image" size={40} />
+        <Badge tone="demo" class="absolute left-3 top-3">Приклад</Badge>
+      </div>
+      <h4 class="mt-4 text-h4 font-bold">Назва демо-збору</h4>
+      <p class="mt-2 text-graphite-70">Фото тварини з'явиться на етапі 2 разом із джерелом.</p>
+      <ProgressBar class="mt-5" raised={21000} goal={30000} />
+      <Button size="sm" class="mt-5 w-full">Підтримати</Button>
+    </article>
+  </Section>
+
+  <Section tone="dark" eyebrow="Темна секція" title="Прозорість" intro="Єдина темна секція на головній — для блоку звітності.">
+    <div class="flex flex-wrap items-center gap-6">
+      <MarselTag size={72} title="Жетон Марселя (тимчасова концепція)" />
+      <MarselTag size={72} tone="milk" />
+      <Button href="#">Усі звіти</Button>
+      <Button variant="text" href="#" class="text-coral!">Посилання на темному</Button>
+    </div>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,69 @@
+---
+/** Інші способи допомогти + підсумкова CTA-смуга «щомісячний донор». */
+import { waysToHelp } from '../../data/help';
+import Section from '../ui/Section.astro';
+import Photo from '../ui/Photo.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+---
+<Section id="dopomogty">
+  <div class="grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-20">
+    <div class="order-2 -rotate-2 rounded-card border-2 border-graphite bg-paper p-3 lg:order-1">
+      <Photo name="volunteer" sizes="(min-width: 1024px) 460px, 90vw" class="aspect-4/5 rounded-media sm:aspect-4/3 lg:aspect-4/5" />
+    </div>
+    <div class="order-1 lg:order-2">
+      <p class="mb-3 text-caption font-bold uppercase tracking-[0.12em] text-terracotta">Не лише гроші</p>
+      <h2 id="dopomogty-title" class="text-h2">Інші способи допомогти</h2>
+      <ul class="mt-8">
+        {waysToHelp.map((w, i) => (
+          <li class={`grid grid-cols-[48px_1fr] gap-5 py-6 ${i > 0 ? 'border-t-2 border-sand' : ''}`}>
+            <span class="grid size-12 place-items-center rounded-full bg-oat"><Icon name={w.icon} size={22} /></span>
+            <div>
+              <h3 class="font-sans text-h4 font-bold tracking-normal">{w.title}</h3>
+              <p class="mt-2 text-graphite-70">{w.text}</p>
+              {!w.href
+                ? <button type="button" class="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-terracotta underline-offset-4 decoration-2 hover:underline" data-share>
+                    {w.cta} <Icon name="arrow-right" size={18} />
+                  </button>
+                : <Button href={w.href} variant="text" iconRight="arrow-right" class="mt-2">{w.cta}</Button>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="sr-only" aria-live="polite" data-share-status></p>
+    </div>
+  </div>
+
+  <div class="mt-20 grid items-center gap-8 rounded-card border-2 border-graphite bg-coral p-8 md:mt-28 md:grid-cols-[1fr_auto] md:p-12">
+    <div>
+      <h2 class="text-h2">Станьте щомісячним донором</h2>
+      <p class="mt-4 max-w-xl text-lead">Регулярний внесок дає змогу планувати лікування наперед, а не лише реагувати на термінові випадки.</p>
+    </div>
+    <Button size="lg" variant="dark" iconLeft="repeat" data-donate data-donate-title="Щомісячна підтримка фонду" data-donate-frequency="monthly">
+      Оформити внесок
+    </Button>
+  </div>
+</Section>
+
+<script>
+  const status = document.querySelector<HTMLElement>('[data-share-status]');
+  document.querySelectorAll<HTMLButtonElement>('[data-share]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const data = { title: document.title, url: location.href };
+      try {
+        if (navigator.share) {
+          await navigator.share(data);
+          return;
+        }
+        await navigator.clipboard.writeText(location.href);
+        if (status) status.textContent = 'Посилання скопійовано';
+        const label = btn.firstChild;
+        const original = label?.textContent;
+        if (label) label.textContent = 'Посилання скопійовано ';
+        setTimeout(() => { if (label && original) label.textContent = original; }, 2500);
+      } catch {
+        /* користувач скасував або доступ заборонено — нічого не робимо */
+      }
+    });
+  });
+</script>

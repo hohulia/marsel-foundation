@@ -1,0 +1,41 @@
+---
+/**
+ * Секція сторінки з єдиним вертикальним ритмом і контейнером 1200 px.
+ * tone: milk (за замовчуванням) | oat | peach | dark (графіт, текст молоко)
+ * Заголовок секції опційний: eyebrow (мала мітка), title, intro.
+ */
+type Tone = 'milk' | 'oat' | 'peach' | 'dark';
+interface Props {
+  id?: string;
+  tone?: Tone;
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  align?: 'left' | 'center';
+  class?: string;
+}
+const { id, tone = 'milk', eyebrow, title, intro, align = 'left', class: className = '' } = Astro.props;
+const tones: Record<Tone, string> = {
+  milk: 'bg-milk text-graphite',
+  oat: 'bg-oat text-graphite',
+  peach: 'bg-peach text-graphite',
+  dark: 'bg-graphite text-milk on-dark',
+};
+const headingId = id ? `${id}-title` : undefined;
+---
+<section id={id} aria-labelledby={title ? headingId : undefined} class={`section-y ${tones[tone]} ${className}`}>
+  <div class="container-site">
+    {(eyebrow || title || intro) && (
+      <header class={`mb-10 md:mb-14 max-w-3xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
+        {eyebrow && (
+          <p class={`mb-3 text-caption font-bold uppercase tracking-[0.12em] ${tone === 'dark' ? 'text-coral' : 'text-terracotta'}`}>
+            {eyebrow}
+          </p>
+        )}
+        {title && <h2 id={headingId} class="text-h2">{title}</h2>}
+        {intro && <p class={`mt-4 text-lead ${tone === 'dark' ? 'text-sand' : 'text-graphite-70'}`}>{intro}</p>}
+      </header>
+    )}
+    <slot />
+  </div>
+</section>

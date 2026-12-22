@@ -1,0 +1,29 @@
+---
+/**
+ * Бейдж-«жетон»: округлий ярлик з маленьким «отвором», як на жетоні нашийника.
+ * tone: demo (мед, «Приклад») | urgent (персик) | success (шавлія) | neutral (овес) | paper
+ * Обов'язковий для всіх демо-даних: <Badge tone="demo">Приклад</Badge>
+ */
+type Tone = 'demo' | 'urgent' | 'success' | 'neutral' | 'paper';
+interface Props {
+  tone?: Tone;
+  /** Показувати «отвір» жетона зліва */
+  hole?: boolean;
+  class?: string;
+}
+const { tone = 'neutral', hole = true, class: className = '' } = Astro.props;
+
+const tones: Record<Tone, string> = {
+  demo: 'bg-honey text-graphite border-graphite',
+  urgent: 'bg-peach text-graphite border-terracotta',
+  success: 'bg-sage-light text-sage border-sage',
+  neutral: 'bg-oat text-graphite border-sand',
+  paper: 'bg-paper text-graphite border-graphite',
+};
+---
+<span
+  class={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-pill border-2 px-2.5 py-0.5 text-[0.75rem] font-bold uppercase tracking-[0.06em] leading-5 ${tones[tone]} ${className}`}
+>
+  {hole && <span aria-hidden="true" class="size-2 rounded-full border-2 border-current bg-milk/70"></span>}
+  <slot />
+</span>

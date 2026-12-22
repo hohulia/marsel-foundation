@@ -1,0 +1,27 @@
+---
+/**
+ * Головна сторінка. Порядок секцій погоджено з концепцією «Теплий жетон».
+ * Дані лежать у src/data, розмітка секцій — у src/components/home.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import StatsBand from '../components/home/StatsBand.astro';
+import Fundraisers from '../components/home/Fundraisers.astro';
+import HowItWorks from '../components/home/HowItWorks.astro';
+import Mission from '../components/home/Mission.astro';
+import RescueStories from '../components/home/RescueStories.astro';
+import Transparency from '../components/home/Transparency.astro';
+import WaysToHelp from '../components/home/WaysToHelp.astro';
+import DonateDialog from '../components/donate/DonateDialog.astro';
+---
+<BaseLayout>
+  <Hero />
+  <StatsBand />
+  <Fundraisers />
+  <HowItWorks />
+  <Mission />
+  <RescueStories />
+  <Transparency />
+  <WaysToHelp />
+  <DonateDialog />
+</BaseLayout>

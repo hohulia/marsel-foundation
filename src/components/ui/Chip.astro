@@ -1,0 +1,25 @@
+---
+/**
+ * Тег-фільтр або чип суми (пігулка). Активний стан — контур графіт.
+ * Рендериться як <button> з aria-pressed, логіку перемикання додає сторінка.
+ */
+import Icon from './Icon.astro';
+interface Props {
+  active?: boolean;
+  icon?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { active = false, icon, class: className = '', ...rest } = Astro.props;
+---
+<button
+  type="button"
+  aria-pressed={active ? 'true' : 'false'}
+  class={`inline-flex h-11 items-center gap-2 rounded-pill border-2 px-5 font-semibold transition-colors duration-(--duration-fast)
+    border-transparent bg-paper text-graphite hover:border-sand
+    aria-pressed:border-graphite aria-pressed:bg-oat ${className}`}
+  {...rest}
+>
+  {icon && <Icon name={icon} size={18} />}
+  <slot />
+</button>

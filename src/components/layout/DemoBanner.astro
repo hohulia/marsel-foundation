@@ -1,0 +1,50 @@
+---
+/**
+ * Демо-смуга над навігацією. Не зникає повністю: кнопка лише згортає її
+ * до короткого тексту. Стан запам'ятовується в localStorage.
+ */
+import { demo } from '../../data/site';
+import Icon from '../ui/Icon.astro';
+---
+<aside id="demo-banner" aria-label="Повідомлення про демо" class="bg-honey text-graphite border-b-2 border-graphite" data-collapsed="false">
+  <div class="container-site flex min-h-10 items-center justify-between gap-3 py-1.5 text-caption font-semibold">
+    <p class="flex items-center gap-2">
+      <Icon name="info" size={18} />
+      <span class="demo-full">{demo.banner}</span>
+      <span class="demo-short hidden">{demo.bannerShort}</span>
+    </p>
+    <button
+      type="button"
+      class="demo-toggle inline-flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-graphite/10"
+      aria-controls="demo-banner"
+      aria-expanded="true"
+      aria-label="Згорнути повідомлення про демо"
+    >
+      <Icon name="caret-up" size={18} class="transition-transform" />
+    </button>
+  </div>
+</aside>
+
+<style>
+  #demo-banner[data-collapsed='true'] .demo-full { display: none; }
+  #demo-banner[data-collapsed='true'] .demo-short { display: inline; }
+  #demo-banner[data-collapsed='true'] .demo-toggle svg { transform: rotate(180deg); }
+</style>
+
+<script>
+  const root = document.getElementById('demo-banner');
+  const btn = root?.querySelector<HTMLButtonElement>('.demo-toggle');
+  const KEY = 'marsel-demo-banner-collapsed';
+  const apply = (collapsed: boolean) => {
+    if (!root || !btn) return;
+    root.dataset.collapsed = String(collapsed);
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.setAttribute('aria-label', collapsed ? 'Розгорнути повідомлення про демо' : 'Згорнути повідомлення про демо');
+  };
+  apply(localStorage.getItem(KEY) === '1');
+  btn?.addEventListener('click', () => {
+    const next = root?.dataset.collapsed !== 'true';
+    localStorage.setItem(KEY, next ? '1' : '0');
+    apply(next);
+  });
+</script>

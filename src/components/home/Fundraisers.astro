@@ -1,0 +1,100 @@
+---
+/**
+ * Секція «Актуальні збори»: робочі фільтри, терміновий збір великою карткою,
+ * решта — сіткою. Фільтрація на клієнті, без бібліотек.
+ */
+import { fundraisers, filters } from '../../data/fundraisers';
+import Section from '../ui/Section.astro';
+import Chip from '../ui/Chip.astro';
+import Button from '../ui/Button.astro';
+import Badge from '../ui/Badge.astro';
+import FundraiserCard from './FundraiserCard.astro';
+import MarselTag from '../brand/MarselTag.astro';
+
+const featured = fundraisers.find((f) => f.urgent);
+const rest = fundraisers.filter((f) => f !== featured);
+---
+<Section id="zbory">
+  <div class="mb-8 flex flex-col gap-6 md:mb-10 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <p class="mb-3 text-caption font-bold uppercase tracking-[0.12em] text-terracotta">Актуальні збори</p>
+      <h2 id="zbory-title" class="text-h2">Кому потрібна допомога зараз</h2>
+      <p class="mt-4 text-lead text-graphite-70">
+        Кожен збір має кошторис і звіт після закриття. <Badge tone="demo" class="ml-1 align-middle">Усі збори — приклади</Badge>
+      </p>
+    </div>
+    <Button href="#zbory-list" variant="dark" iconRight="arrow-right" class="self-start md:self-auto" data-filter-reset>Усі збори</Button>
+  </div>
+
+  <div class="-mx-(--gutter) mb-8 overflow-x-auto px-(--gutter) pb-1 [scrollbar-width:none]">
+    <div class="flex w-max gap-2" role="group" aria-label="Фільтр зборів" data-filter-group>
+      {filters.map((f, i) => (
+        <Chip icon={f.icon} active={i === 0} data-filter={f.key}>{f.label}</Chip>
+      ))}
+    </div>
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-filter-status></p>
+
+  <ul id="zbory-list" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6" data-fundraiser-list>
+    {featured && <FundraiserCard f={featured} variant="featured" />}
+    {rest.map((f) => <FundraiserCard f={f} />)}
+    <li data-fundraiser data-filters="all">
+      <div class="flex h-full flex-col justify-between gap-8 rounded-card border-2 border-dashed border-graphite bg-oat p-7">
+        <div>
+          <MarselTag size={52} />
+          <h3 class="mt-6 font-display text-h3">Не знаєте, кого обрати?</h3>
+          <p class="mt-3 text-graphite-70">
+            Загальний внесок іде в резерв фонду. З нього ми оплачуємо невідкладні операції ще до відкриття збору.
+          </p>
+        </div>
+        <Button variant="dark" iconLeft="heart" data-donate data-donate-title="Резерв фонду на невідкладну допомогу">
+          Підтримати фонд
+        </Button>
+      </div>
+    </li>
+  </ul>
+
+  <div class="hidden flex-col items-center rounded-card border-2 border-dashed border-sand px-6 py-14 text-center" data-filter-empty>
+    <MarselTag size={56} />
+    <p class="mt-4 text-h4 font-bold">У цій категорії зараз немає зборів</p>
+    <p class="mt-2 text-graphite-70">Спробуйте інший фільтр або подивіться всі збори.</p>
+  </div>
+</Section>
+
+<script>
+  const group = document.querySelector<HTMLElement>('[data-filter-group]');
+  const items = [...document.querySelectorAll<HTMLElement>('[data-fundraiser]')];
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  const empty = document.querySelector<HTMLElement>('[data-filter-empty]');
+  const list = document.querySelector<HTMLElement>('[data-fundraiser-list]');
+
+  const plural = (n: number) => {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return 'збір';
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'збори';
+    return 'зборів';
+  };
+
+  // «Усі збори» веде до списку й скидає активний фільтр
+  document.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+    group?.querySelector<HTMLButtonElement>('[data-filter="all"]')?.click();
+  });
+
+  group?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+    if (!btn) return;
+    const key = btn.dataset.filter!;
+    group.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    let shown = 0;
+    items.forEach((li) => {
+      const match = (li.dataset.filters ?? '').split(' ').includes(key);
+      li.hidden = !match;
+      if (match) shown++;
+    });
+    list?.classList.toggle('hidden', shown === 0);
+    empty?.classList.toggle('hidden', shown !== 0);
+    empty?.classList.toggle('flex', shown === 0);
+    if (status) status.textContent = `${btn.textContent?.trim()}: показано ${shown} ${plural(shown)}`;
+  });
+</script>

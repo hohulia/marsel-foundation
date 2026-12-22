@@ -1,0 +1,67 @@
+---
+/**
+ * Кнопка або посилання-кнопка.
+ * variant: primary (корал, одна на екран) | dark | outline | text
+ * size:    lg 56 px | md 48 px | sm 40 px (зона дотику не менше 44 px)
+ * Якщо передано href — рендериться <a>, інакше <button>.
+ */
+import Icon from './Icon.astro';
+
+type Variant = 'primary' | 'dark' | 'outline' | 'text';
+type Size = 'lg' | 'md' | 'sm';
+
+interface Props {
+  href?: string;
+  variant?: Variant;
+  size?: Size;
+  type?: 'button' | 'submit' | 'reset';
+  iconRight?: string;
+  iconLeft?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  type = 'button',
+  iconRight,
+  iconLeft,
+  class: className = '',
+  ...rest
+} = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none ' +
+  'transition-[background-color,transform,box-shadow,color] duration-(--duration-base) ease-(--ease-out-soft) ' +
+  'disabled:opacity-50 disabled:pointer-events-none';
+
+const variants: Record<Variant, string> = {
+  primary:
+    'rounded-pill bg-coral text-graphite border-2 border-graphite ' +
+    'hover:bg-coral-deep hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sticker-sm active:translate-0 active:shadow-none',
+  dark:
+    'rounded-pill bg-graphite text-milk border-2 border-graphite ' +
+    'hover:bg-graphite-70 hover:border-graphite-70',
+  outline:
+    'rounded-pill bg-transparent text-graphite border-2 border-graphite ' +
+    'hover:bg-paper hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sticker-sm active:translate-0 active:shadow-none',
+  text:
+    'text-terracotta underline-offset-4 decoration-2 hover:underline px-0! min-h-11',
+};
+
+const sizes: Record<Size, string> = {
+  lg: 'h-14 px-7 text-[1.0625rem]',
+  md: 'h-12 px-6 text-base',
+  sm: 'h-11 px-5 text-[0.9375rem]',
+};
+
+const cls = [base, variants[variant], variant === 'text' ? '' : sizes[size], className].join(' ');
+const Tag = href ? 'a' : 'button';
+---
+<Tag class={cls} href={href} type={href ? undefined : type} {...rest}>
+  {iconLeft && <Icon name={iconLeft} size={size === 'lg' ? 22 : 20} />}
+  <slot />
+  {iconRight && <Icon name={iconRight} size={size === 'lg' ? 22 : 20} />}
+</Tag>

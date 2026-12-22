@@ -1,0 +1,137 @@
+---
+/**
+ * Навігація: «плаваюча» біла пігулка з контуром, липка при прокрутці.
+ * Десктоп: логотип | посилання | «Допомогти».
+ * Смартфон: логотип | «Допомогти» | бургер → повноекранне меню.
+ */
+import { nav } from '../../data/site';
+import Logo from '../brand/Logo.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+---
+<header class="sticky top-0 z-40 pt-3 md:pt-4">
+  <div class="container-site">
+    <nav
+      aria-label="Головна навігація"
+      class="flex h-16 items-center justify-between gap-4 rounded-pill border-2 border-graphite bg-paper/95 pl-4 pr-2 backdrop-blur md:h-[72px] md:pl-6"
+    >
+      <Logo />
+
+      <ul class="hidden items-center gap-1 lg:flex">
+        {nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="inline-flex h-11 items-center rounded-pill px-4 font-semibold text-graphite transition-colors hover:bg-oat"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="flex items-center gap-1.5">
+        <div class="hidden sm:block"><Button href="/#zbory" size="sm" iconLeft="heart">Допомогти</Button></div>
+        <button
+          type="button"
+          id="menu-open"
+          class="inline-flex size-11 items-center justify-center rounded-full hover:bg-oat lg:hidden"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+          aria-label="Відкрити меню"
+        >
+          <Icon name="list" size={24} />
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Мобільне меню -->
+  <div
+    id="mobile-menu"
+    class="fixed inset-0 z-50 hidden flex-col bg-milk lg:hidden data-[open=true]:flex"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Меню"
+    data-open="false"
+  >
+    <div class="container-site flex h-20 items-center justify-between">
+      <Logo />
+      <button
+        type="button"
+        id="menu-close"
+        class="inline-flex size-11 items-center justify-center rounded-full border-2 border-graphite bg-paper"
+        aria-label="Закрити меню"
+      >
+        <Icon name="x" size={22} />
+      </button>
+    </div>
+    <ul class="container-site mt-6 flex flex-col gap-1">
+      {nav.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="flex items-center justify-between border-b-2 border-sand py-4 font-display text-h3 font-semibold"
+          >
+            {item.label}
+            <Icon name="arrow-right" size={24} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="container-site mt-auto pb-8">
+      <Button href="/#zbory" size="lg" class="w-full" iconLeft="heart">Допомогти</Button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const menu = document.getElementById('mobile-menu');
+  const openBtn = document.getElementById('menu-open');
+  const closeBtn = document.getElementById('menu-close');
+
+  const headerNav = document.querySelector<HTMLElement>('header nav');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+
+  // focusTarget — куди перейде фокус після закриття; null — не чіпати (перехід за якорем)
+  const setOpen = (open: boolean, focusTarget: HTMLElement | null = openBtn) => {
+    if (!menu || !openBtn) return;
+    menu.dataset.open = String(open);
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) closeBtn?.focus();
+    else focusTarget?.focus({ preventScroll: true });
+  };
+
+  openBtn?.addEventListener('click', () => setOpen(true));
+  closeBtn?.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.dataset.open === 'true') setOpen(false);
+  });
+  // Утримання фокусу всередині відкритого меню
+  menu?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const items = menu.querySelectorAll<HTMLElement>('a, button');
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Посилання меню ведуть на якорі цієї ж сторінки, тому меню треба закрити
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setOpen(false, null);
+  });
+  // Зміна ширини: фокус переходить лише тоді, коли елемент під ним зникає
+  let lastFocused: Element | null = null;
+  document.addEventListener('focusin', (e) => { lastFocused = e.target as Element; });
+  document.addEventListener('focusout', (e) => { if (e.relatedTarget === null && document.hasFocus() && (e.target as HTMLElement).offsetParent) lastFocused = null; });
+  desktop.addEventListener('change', (e) => {
+    if (e.matches) {
+      const logo = headerNav?.querySelector<HTMLElement>('a') ?? null;
+      if (menu?.dataset.open === 'true') setOpen(false, logo);
+      else if (lastFocused === openBtn) logo?.focus({ preventScroll: true });
+    } else if (lastFocused && headerNav?.querySelector('ul')?.contains(lastFocused)) {
+      openBtn?.focus({ preventScroll: true });
+    }
+  });
+</script>

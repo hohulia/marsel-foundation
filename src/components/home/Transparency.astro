@@ -1,0 +1,87 @@
+---
+/** Прозорість і звітність: єдина темна секція. Розподіл коштів + останні звіти. */
+import { allocation, allocationPeriod, reports, transparencyPoints } from '../../data/reports';
+import Section from '../ui/Section.astro';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+
+const total = allocation.reduce((s, a) => s + a.amount, 0);
+const fmt = (n: number) => new Intl.NumberFormat('uk-UA').format(n) + ' ₴';
+const pct = (n: number) => Math.round((n / total) * 100);
+const swatch: Record<string, string> = {
+  coral: 'bg-coral',
+  honey: 'bg-honey',
+  peach: 'bg-peach',
+  'sage-light': 'bg-sage-light',
+};
+---
+<Section
+  id="zvity"
+  tone="dark"
+  eyebrow="Прозорість"
+  title="Видно, куди йде кожна гривня"
+  intro="Ми показуємо, на що витрачено кожен внесок, і публікуємо документи з клінік."
+>
+  <div class="grid gap-12 lg:grid-cols-[7fr_5fr] lg:gap-16">
+    <div>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-caption font-semibold text-sand">Розподіл витрат · {allocationPeriod}</p>
+          <p class="mt-2 font-display text-stat font-bold">{fmt(total)}</p>
+        </div>
+        <Badge tone="demo">Демо-звіт</Badge>
+      </div>
+
+      <div class="mt-8 flex h-8 overflow-hidden rounded-pill border-2 border-milk" role="img"
+        aria-label={`Розподіл витрат: ${allocation.map((a) => `${a.label} ${pct(a.amount)}%`).join(', ')}`}>
+        {allocation.map((a, i) => (
+          <span class={`${swatch[a.color]} ${i > 0 ? 'border-l-2 border-graphite' : ''}`} style={`width:${(a.amount / total) * 100}%`}></span>
+        ))}
+      </div>
+
+      <ul class="mt-8 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+        {allocation.map((a) => (
+          <li class="flex items-start gap-3">
+            <span class={`mt-1 size-4 shrink-0 rounded-full border-2 border-milk ${swatch[a.color]}`} aria-hidden="true"></span>
+            <div>
+              <p class="font-semibold">{a.label}</p>
+              <p class="text-caption text-sand">{fmt(a.amount)} · {pct(a.amount)}%</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <ul class="mt-10 space-y-3 border-t-2 border-milk/15 pt-8">
+        {transparencyPoints.map((p) => (
+          <li class="flex items-start gap-3">
+            <Icon name="check-circle" size={22} class="mt-0.5 text-coral" />
+            <span>{p}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rounded-card border-2 border-milk/25 p-6 md:p-8">
+      <h3 id="zvity-list" class="font-sans text-h4 font-bold tracking-normal">Останні звіти</h3>
+      <ul class="mt-4">
+        {reports.map((r) => (
+          <li class="border-t-2 border-milk/15 py-5 first:border-t-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="font-semibold">{r.period}</p>
+              {r.status === 'published'
+                ? <Badge tone="success">Опубліковано</Badge>
+                : <Badge tone="demo">На перевірці</Badge>}
+            </div>
+            <p class="mt-2 font-display text-h4 font-semibold">{fmt(r.total)}</p>
+            <p class="mt-1 text-caption text-sand">{r.highlights}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mb-6 text-[0.75rem] text-sand">Усі суми й звіти — демонстраційні приклади.</p>
+      <Button href="#zvity-list" variant="outline" iconRight="arrow-right" class="w-full border-milk! text-milk! hover:bg-milk/10! hover:shadow-none!">
+        Усі звіти
+      </Button>
+    </div>
+  </div>
+</Section>

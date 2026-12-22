@@ -1,0 +1,41 @@
+---
+/**
+ * Демо-фото з оптимізацією Astro (WebP, адаптивні розміри)
+ * і обов’язковим підписом джерела.
+ */
+import { Image } from 'astro:assets';
+import { photos } from '../../data/photos';
+import type { PhotoKey } from '../../data/types';
+import PhotoCredit from './PhotoCredit.astro';
+
+interface Props {
+  name: PhotoKey;
+  /** Атрибут sizes для адаптивних зображень */
+  sizes: string;
+  widths?: number[];
+  /** Клас обгортки: задає пропорції та радіус */
+  class?: string;
+  imgClass?: string;
+  eager?: boolean;
+  credit?: boolean;
+  /** Положення підпису джерела */
+  creditPosition?: 'bottom-right' | 'top-left';
+}
+const { name, sizes, widths = [400, 640, 960, 1280], class: className = '', imgClass = '', eager = false, credit = true, creditPosition = 'bottom-right' } = Astro.props;
+const photo = photos[name];
+---
+<div class={`relative overflow-hidden bg-oat ${className}`}>
+  <Image
+    src={photo.src}
+    alt={photo.alt}
+    widths={widths}
+    sizes={sizes}
+    format="webp"
+    quality={72}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    class={`size-full object-cover ${imgClass}`}
+  />
+  <slot />
+  {credit && <PhotoCredit photo={photo} class={creditPosition === 'top-left' ? 'bottom-auto! right-auto! left-3 top-3' : ''} />}
+</div>

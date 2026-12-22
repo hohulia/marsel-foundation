@@ -1,0 +1,36 @@
+# Залежності та збірка
+node_modules/
+dist/
+.astro/
+
+# Секрети та змінні середовища
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Журнали
+*.log
+
+# Архіви
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Скриншоти (фото сайту лежать у src/assets/photos і не ігноруються)
+/screenshots/
+Screenshot*
+Screen Shot*
+Знімок екрана*
+Снимок экрана*
+
+# Локальні налаштування
+.DS_Store
+.vscode/
+.idea/
+.claude/
+*.local

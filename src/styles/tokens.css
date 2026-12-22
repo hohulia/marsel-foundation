@@ -1,0 +1,96 @@
+/*
+ * Дизайн-токени «Теплий жетон».
+ * Єдине джерело правди для кольорів, шрифтів, радіусів, тіней і ритму.
+ * Tailwind v4 читає блок @theme і створює з нього утиліти:
+ *   --color-coral      → bg-coral, text-coral, border-coral
+ *   --radius-card      → rounded-card
+ *   --text-display     → text-display
+ * Щоб змінити палітру, достатньо відредагувати цей файл.
+ */
+@theme {
+  /* Скидаємо стандартну палітру Tailwind, щоб у проєкті були лише наші кольори */
+  --color-*: initial;
+
+  /* Поверхні */
+  --color-milk: #fbf6ee;        /* полотно сторінки */
+  --color-oat: #f3e9db;         /* другий рівень поверхні */
+  --color-paper: #ffffff;       /* картки, поля, модалки */
+  --color-sand: #e6dccd;        /* роздільники, тонкі межі */
+
+  /* Текст і контур */
+  --color-graphite: #26231f;    /* основний текст, стікерний контур, темні секції */
+  --color-graphite-70: #5c5650; /* другорядний текст */
+  --color-graphite-50: #8c857c; /* лише декоративні або великі елементи */
+
+  /* Акценти */
+  --color-coral: #ff7a50;       /* головна дія, прогрес */
+  --color-coral-deep: #f2603a;  /* hover / pressed */
+  --color-terracotta: #c2471f;  /* текстові посилання на світлому фоні */
+  --color-peach: #ffe3d6;       /* акцентні смуги, «Терміново» */
+  --color-honey: #ffc85c;       /* бейдж «Приклад / Демо» */
+  --color-sage: #3f6b4c;        /* статуси «Звіт опубліковано» (темніший за концепцію для AA на світлому фоні) */
+  --color-sage-light: #e3eee5;  /* фон статусних бейджів */
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Шрифти */
+  --font-display: 'Unbounded Variable', 'Rubik', system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Типографічна шкала: десктоп → смартфон через clamp (360–1280 px) */
+  --text-display: clamp(2.5rem, 1.717rem + 3.478vw, 4.5rem);   /* 40 → 72 */
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.02em;
+  --text-h2: clamp(1.875rem, 1.435rem + 1.957vw, 3rem);       /* 30 → 48 */
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.5rem, 1.353rem + 0.652vw, 1.875rem);     /* 24 → 30 */
+  --text-h3--line-height: 1.2;
+  --text-h4: clamp(1.25rem, 1.201rem + 0.217vw, 1.375rem);    /* 20 → 22 */
+  --text-h4--line-height: 1.3;
+  --text-lead: clamp(1.125rem, 1.076rem + 0.217vw, 1.25rem);  /* 18 → 20 */
+  --text-lead--line-height: 1.5;
+  --text-body: clamp(1rem, 0.976rem + 0.109vw, 1.0625rem);    /* 16 → 17 */
+  --text-body--line-height: 1.6;
+  --text-caption: 0.875rem;                                   /* 14 */
+  --text-caption--line-height: 1.45;
+  --text-stat: clamp(2.5rem, 1.874rem + 2.783vw, 4rem);       /* 40 → 64 */
+  --text-stat--line-height: 1;
+
+  /* Радіуси */
+  --radius-pill: 999px;
+  --radius-card: 32px;
+  --radius-media: 24px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+
+  /* Контур і «тінь-наліпка» (єдина тінь у системі) */
+  --default-border-width: 2px;
+  --shadow-sticker: 4px 4px 0 0 var(--color-graphite);
+  --shadow-sticker-sm: 2px 2px 0 0 var(--color-graphite);
+
+  /* Точки перелому (мобільна версія спершу) */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  /* Анімації */
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+}
+
+/* Ритм секцій і ширина контейнера: використовуються в компонентах Container / Section */
+:root {
+  --container-max: 1200px;
+  --gutter: 16px;
+  --section-space: 64px;
+}
+@media (min-width: 768px) {
+  :root { --gutter: 24px; --section-space: 96px; }
+}
+@media (min-width: 1280px) {
+  :root { --section-space: 128px; }
+}

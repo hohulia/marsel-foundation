@@ -1,0 +1,233 @@
+---
+/**
+ * Демо-сценарій донату у 3 кроки: вибір → підтвердження → подяка.
+ * Відкривається будь-якою кнопкою з атрибутом data-donate
+ * (data-donate-title — назва збору, data-donate-frequency="monthly" — щомісячний за замовчуванням).
+ * ЖОДНИХ реальних платежів і платіжних даних: форма нікуди не надсилається.
+ */
+import { donationPresets } from '../../data/fundraisers';
+import Button from '../ui/Button.astro';
+import Badge from '../ui/Badge.astro';
+import Icon from '../ui/Icon.astro';
+import MarselTag from '../brand/MarselTag.astro';
+---
+<dialog
+  id="donate-dialog"
+  aria-labelledby="donate-heading"
+  class="donate m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-card border-2 border-graphite bg-milk p-0 text-graphite shadow-sticker backdrop:bg-graphite/60 backdrop:backdrop-blur-[2px]"
+>
+  <div class="relative max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 md:p-8">
+    <button type="button" data-donate-close class="absolute right-4 top-4 grid size-11 place-items-center rounded-full border-2 border-graphite bg-paper hover:bg-oat" aria-label="Закрити">
+      <Icon name="x" size={20} />
+    </button>
+
+    <!-- Крок 1: вибір -->
+    <form data-step="1" novalidate>
+      <Badge tone="demo">Демо-донат</Badge>
+      <h2 id="donate-heading" class="mt-4 pr-12 text-h3">Підтримати збір</h2>
+      <p class="mt-2 text-graphite-70" data-donate-target>Фонд імені Марселя</p>
+
+      <fieldset class="mt-6">
+        <legend class="mb-3 text-caption font-bold uppercase tracking-[0.1em]">Тип внеску</legend>
+        <div class="grid grid-cols-2 rounded-pill border-2 border-graphite bg-paper p-1">
+          <label class="seg">
+            <input type="radio" name="frequency" value="once" class="sr-only" checked />
+            <span>Разово</span>
+          </label>
+          <label class="seg">
+            <input type="radio" name="frequency" value="monthly" class="sr-only" />
+            <span>Щомісяця</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="mt-6">
+        <legend class="mb-3 text-caption font-bold uppercase tracking-[0.1em]">Сума, ₴</legend>
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {donationPresets.map((a, i) => (
+            <label class="amount">
+              <input type="radio" name="amount" value={a} class="sr-only" checked={i === 1} />
+              <span>{new Intl.NumberFormat('uk-UA').format(a)}</span>
+            </label>
+          ))}
+        </div>
+        <label class="mt-3 block">
+          <span class="sr-only">Інша сума в гривнях</span>
+          <input
+            type="text"
+            name="custom"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="off"
+            placeholder="Інша сума"
+            aria-describedby="donate-error"
+            class="h-12 w-full rounded-pill border-2 border-graphite bg-paper px-6 font-semibold placeholder:font-normal placeholder:text-graphite-70 focus:border-coral focus:outline-none focus-visible:outline-3 focus-visible:outline-graphite"
+          />
+        </label>
+        <p id="donate-error" class="mt-2 min-h-5 text-caption font-semibold text-terracotta" aria-live="polite"></p>
+      </fieldset>
+
+      <p class="mt-2 flex gap-2 rounded-[16px] bg-oat p-3 text-caption text-graphite-70">
+        <Icon name="info" size={18} class="mt-0.5 text-graphite" />
+        Це демонстрація для портфоліо. Оплата не відбувається, платіжні дані не запитуються.
+      </p>
+
+      <Button type="submit" size="lg" class="mt-6 w-full" iconRight="arrow-right">Продовжити</Button>
+    </form>
+
+    <!-- Крок 2: підтвердження -->
+    <div data-step="2" hidden>
+      <Badge tone="demo">Демо-донат</Badge>
+      <h2 class="mt-4 pr-12 text-h3" tabindex="-1" data-step-heading>Перевірте внесок</h2>
+      <dl class="mt-6 divide-y-2 divide-sand rounded-[24px] border-2 border-graphite bg-paper px-5">
+        <div class="flex justify-between gap-4 py-4"><dt class="text-graphite-70">Збір</dt><dd class="text-right font-semibold" data-summary="target"></dd></div>
+        <div class="flex justify-between gap-4 py-4"><dt class="text-graphite-70">Тип</dt><dd class="font-semibold" data-summary="frequency"></dd></div>
+        <div class="flex items-baseline justify-between gap-4 py-4"><dt class="text-graphite-70">Сума</dt><dd class="font-display text-h3 font-bold" data-summary="amount"></dd></div>
+      </dl>
+      <div class="mt-6 grid gap-3 sm:grid-cols-[auto_1fr]">
+        <Button variant="outline" size="lg" data-donate-back iconLeft="arrow-left">Назад</Button>
+        <Button size="lg" data-donate-confirm>Підтвердити (демо)</Button>
+      </div>
+    </div>
+
+    <!-- Крок 3: подяка -->
+    <div data-step="3" hidden class="text-center">
+      <div class="mx-auto grid size-28 -rotate-6 place-items-center rounded-full border-2 border-graphite bg-honey">
+        <MarselTag size={56} />
+      </div>
+      <h2 class="mt-6 text-h3" tabindex="-1" data-step-heading>Дякуємо!</h2>
+      <p class="mt-3 text-lead" data-thanks></p>
+      <p class="mt-3 text-caption text-graphite-70">Це був демонстраційний внесок: гроші не списано, жодні дані не збережено.</p>
+      <Button size="lg" variant="dark" class="mt-8 w-full" data-donate-close>Повернутися на сайт</Button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .seg span,
+  .amount span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.75rem;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color var(--duration-fast), border-color var(--duration-fast);
+  }
+  .amount span { border: 2px solid var(--color-graphite); background: var(--color-paper); }
+  .amount span:hover { background: var(--color-oat); }
+  .seg input:checked + span,
+  .amount input:checked + span { background: var(--color-coral); }
+  .seg input:focus-visible + span,
+  .amount input:focus-visible + span { outline: 3px solid var(--color-graphite); outline-offset: 2px; }
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  .donate[open] { animation: pop var(--duration-base) var(--ease-out-soft); }
+  @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+</style>
+
+<script>
+  const dialog = document.getElementById('donate-dialog') as HTMLDialogElement | null;
+  if (dialog) {
+    const form = dialog.querySelector<HTMLFormElement>('form[data-step="1"]')!;
+    const steps = [...dialog.querySelectorAll<HTMLElement>('[data-step]')];
+    const targetEl = dialog.querySelector<HTMLElement>('[data-donate-target]')!;
+    const error = dialog.querySelector<HTMLElement>('#donate-error')!;
+    const custom = form.elements.namedItem('custom') as HTMLInputElement;
+    const fmt = (n: number) => new Intl.NumberFormat('uk-UA').format(n) + ' ₴';
+    let target = 'Фонд імені Марселя';
+    let amount = 0;
+    let monthly = false;
+    let opener: HTMLElement | null = null;
+
+    const show = (n: number) => {
+      steps.forEach((s) => (s.hidden = s.dataset.step !== String(n)));
+      const heading = steps[n - 1].querySelector<HTMLElement>('[data-step-heading]');
+      heading?.focus();
+    };
+
+    const open = (btn: HTMLElement) => {
+      opener = btn;
+      target = btn.dataset.donateTitle || 'Фонд імені Марселя';
+      targetEl.textContent = target;
+      form.reset();
+      lastValid = '';
+      error.textContent = '';
+      custom.removeAttribute('aria-invalid');
+      const freq = btn.dataset.donateFrequency === 'monthly' ? 'monthly' : 'once';
+      (form.querySelector(`input[name="frequency"][value="${freq}"]`) as HTMLInputElement).checked = true;
+      show(1);
+      dialog.showModal();
+    };
+
+    document.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-donate]');
+      if (btn) { e.preventDefault(); open(btn); }
+    });
+
+    // Власна сума: лише цілі додатні числа. Недопустиме введення відхиляється повністю,
+    // а не «чиститься»: інакше вставлене «12.50» перетворилося б на 1250.
+    const DIGITS_ONLY = 'Лише ціле число, без літер, крапок і знаків.';
+    let lastValid = '';
+    custom.addEventListener('beforeinput', (e) => {
+      if (e.data && /[^\d\s]/.test(e.data) && !e.isComposing) {
+        e.preventDefault();
+        error.textContent = DIGITS_ONLY;
+      }
+    });
+
+    // Власна сума знімає вибір пресету, і навпаки
+    custom.addEventListener('input', () => {
+      const digits = custom.value.replace(/\s/g, '');
+      if (/\D/.test(digits)) {
+        custom.value = lastValid;
+        error.textContent = DIGITS_ONLY;
+        return;
+      }
+      const clean = digits.replace(/^0+/, '');
+      if (clean !== custom.value) custom.value = clean;
+      lastValid = clean;
+      if (!clean) return;
+      form.querySelectorAll<HTMLInputElement>('input[name="amount"]').forEach((r) => (r.checked = false));
+      error.textContent = '';
+      custom.removeAttribute('aria-invalid');
+    });
+    form.querySelectorAll<HTMLInputElement>('input[name="amount"]').forEach((r) =>
+      r.addEventListener('change', () => { custom.value = ''; lastValid = ''; error.textContent = ''; custom.removeAttribute('aria-invalid'); }),
+    );
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const preset = form.querySelector<HTMLInputElement>('input[name="amount"]:checked');
+      const value = preset ? Number(preset.value) : Number(custom.value);
+      if (!Number.isInteger(value) || value < 10 || value > 100000) {
+        error.textContent = 'Вкажіть суму від 10 до 100 000 ₴.';
+        custom.setAttribute('aria-invalid', 'true');
+        custom.focus();
+        return;
+      }
+      amount = value;
+      monthly = (form.querySelector('input[name="frequency"]:checked') as HTMLInputElement).value === 'monthly';
+      dialog.querySelector('[data-summary="target"]')!.textContent = target;
+      dialog.querySelector('[data-summary="frequency"]')!.textContent = monthly ? 'Щомісяця' : 'Разово';
+      dialog.querySelector('[data-summary="amount"]')!.textContent = fmt(amount) + (monthly ? ' / міс' : '');
+      show(2);
+    });
+
+    dialog.querySelector('[data-donate-back]')?.addEventListener('click', () => {
+      show(1);
+      form.querySelector<HTMLInputElement>('input[name="frequency"]:checked')?.focus();
+    });
+    dialog.querySelector('[data-donate-confirm]')?.addEventListener('click', () => {
+      dialog.querySelector('[data-thanks]')!.textContent = monthly
+        ? `Ви оформили щомісячний внесок ${fmt(amount)}. Саме так ми можемо планувати допомогу наперед.`
+        : `Ваші ${fmt(amount)} підтримали збір «${target}».`;
+      show(3);
+    });
+
+    dialog.querySelectorAll('[data-donate-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+    // Клік по затемненню закриває вікно
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>

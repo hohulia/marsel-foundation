@@ -1,0 +1,58 @@
+---
+/** Історії порятунку: одна велика історія + дві компактні рядками. */
+import { featuredStory, stories } from '../../data/stories';
+import Section from '../ui/Section.astro';
+import Photo from '../ui/Photo.astro';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import PhotoCredit from '../ui/PhotoCredit.astro';
+import { photos } from '../../data/photos';
+const s = featuredStory;
+---
+<Section id="istorii">
+  <div class="mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between">
+    <div class="max-w-2xl">
+      <p class="mb-3 text-caption font-bold uppercase tracking-[0.12em] text-terracotta">Історії порятунку</p>
+      <h2 id="istorii-title" class="text-h2">Ваші донати, які стали чиїмось домом</h2>
+    </div>
+    <Button href="#istorii-list" variant="text" iconRight="arrow-right">Усі історії</Button>
+  </div>
+
+  <article aria-labelledby="story-featured" class="grid items-center gap-8 lg:grid-cols-[7fr_5fr] lg:gap-14">
+    <div class="rounded-card border-2 border-graphite bg-paper p-3">
+      <Photo name={s.photo} sizes="(min-width: 1024px) 680px, 95vw" class="aspect-4/3 rounded-media" />
+    </div>
+    <div>
+      <div class="flex flex-wrap gap-2">
+        <Badge tone="success">Знайшов дім</Badge>
+        <Badge tone="demo">Приклад</Badge>
+      </div>
+      <h3 id="story-featured" class="mt-5 text-h3">{s.title}</h3>
+      <p class="mt-5 text-lead">{s.summary}</p>
+      {s.body?.map((p) => <p class="mt-4 text-graphite-70">{p}</p>)}
+      <p class="mt-6 inline-flex items-center gap-2 rounded-pill bg-oat px-4 py-2 text-caption font-semibold">
+        <Icon name="calendar-check" size={18} /> {s.duration}
+      </p>
+    </div>
+  </article>
+
+  <ul id="istorii-list" class="mt-14 grid gap-8 border-t-2 border-sand pt-10 lg:grid-cols-2 lg:gap-10">
+    {stories.map((st) => (
+      <li>
+        <article class="grid grid-cols-[112px_1fr] items-start gap-5 sm:grid-cols-[148px_1fr]">
+          <Photo name={st.photo} sizes="148px" widths={[148, 296]} credit={false} class="aspect-square rounded-media border-2 border-graphite" />
+          <div>
+            <div class="flex flex-wrap gap-2">
+              <Badge tone="neutral" hole={false}>{st.duration}</Badge>
+              <Badge tone="demo">Приклад</Badge>
+            </div>
+            <h3 class="mt-3 font-sans text-h4 font-bold tracking-normal">{st.title}</h3>
+            <p class="mt-2 text-graphite-70">{st.summary}</p>
+            <PhotoCredit photo={photos[st.photo]} variant="inline" class="mt-3" />
+          </div>
+        </article>
+      </li>
+    ))}
+  </ul>
+</Section>

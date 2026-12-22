@@ -1,0 +1,41 @@
+---
+/**
+ * Базовий макет кожної сторінки: <head>, демо-смуга, навігація, футер.
+ * Використання: <BaseLayout title="Збори"> …вміст… </BaseLayout>
+ */
+import '../styles/global.css';
+import { site } from '../data/site';
+import DemoBanner from '../components/layout/DemoBanner.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} — ${site.name}` : site.name;
+---
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fbf6ee" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-pill focus:bg-graphite focus:px-5 focus:py-3 focus:text-milk">
+      Перейти до вмісту
+    </a>
+    <DemoBanner />
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

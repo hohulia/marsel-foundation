@@ -1,0 +1,44 @@
+---
+/**
+ * Прогрес збору: доріжка «овес», заповнення «корал», лапка на кінці.
+ * Відсоток завжди дублюється текстом (не лише кольором).
+ */
+import Icon from './Icon.astro';
+interface Props {
+  raised: number;
+  goal: number;
+  /** Показувати рядок «Зібрано X з Y» */
+  showAmounts?: boolean;
+  class?: string;
+}
+const { raised, goal, showAmounts = true, class: className = '' } = Astro.props;
+const pct = Math.min(100, Math.round((raised / goal) * 100));
+const fmt = (n: number) => new Intl.NumberFormat('uk-UA').format(n) + ' ₴';
+---
+<div class={className}>
+  <div
+    class="relative h-2.5 rounded-pill bg-oat"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow={pct}
+    aria-label={`Зібрано ${pct}% від цілі`}
+  >
+    <div class="h-full rounded-pill bg-coral" style={`width:${pct}%`}></div>
+    <span
+      aria-hidden="true"
+      class="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 grid size-6 place-items-center rounded-full border-2 border-graphite bg-paper text-graphite"
+      style={`left:clamp(12px, ${pct}%, calc(100% - 12px))`}
+    >
+      <Icon name="paw-print" size={12} />
+    </span>
+  </div>
+  {showAmounts && (
+    <div class="mt-3 flex items-baseline justify-between gap-3 text-caption">
+      <span class="text-graphite-70">
+        Зібрано <strong class="font-bold text-graphite">{fmt(raised)}</strong> з {fmt(goal)}
+      </span>
+      <span class="text-body font-extrabold text-graphite">{pct}%</span>
+    </div>
+  )}
+</div>
